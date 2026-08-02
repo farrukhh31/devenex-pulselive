@@ -1,26 +1,133 @@
 @import "tailwindcss";
 
+/* ---------------------------------------------------------------
+   PulseLive design tokens.
+
+   The product's whole reason to exist is the instant a host action
+   lands on every participant's screen at once — a live pulse moving
+   through a room. That's the one idea the palette and the signature
+   "pulse ring" animation below both come from: a deep, stage-lit
+   backdrop (this is meant to be looked at from across a room, like a
+   projector screen) with a single electric signal color for anything
+   "live," and a cooler mint for anything already confirmed/settled.
+   ----------------------------------------------------------------*/
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --color-ink: #0b0e1c;
+  --color-ink-raised: #10142a;
+  --color-surface: #141936;
+  --color-surface-2: #1b2147;
+  --color-border-subtle: #262c56;
+
+  --color-signal: #7c5cff; /* live / in-progress / primary action */
+  --color-signal-soft: #7c5cff26;
+  --color-live: #2fe6b0; /* confirmed / connected / leading answer */
+  --color-live-soft: #2fe6b026;
+  --color-alert: #ff6b6b; /* errors, duplicate vote, ended */
+  --color-alert-soft: #ff6b6b26;
+
+  --color-ink-fg: #f3f4fb;
+  --color-ink-fg-muted: #8b90b3;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  --color-ink: var(--color-ink);
+  --color-ink-raised: var(--color-ink-raised);
+  --color-surface: var(--color-surface);
+  --color-surface-2: var(--color-surface-2);
+  --color-border-subtle: var(--color-border-subtle);
+  --color-signal: var(--color-signal);
+  --color-signal-soft: var(--color-signal-soft);
+  --color-live: var(--color-live);
+  --color-live-soft: var(--color-live-soft);
+  --color-alert: var(--color-alert);
+  --color-alert-soft: var(--color-alert-soft);
+  --color-ink-fg: var(--color-ink-fg);
+  --color-ink-fg-muted: var(--color-ink-fg-muted);
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --font-display: var(--font-space-grotesk);
+  --font-sans: var(--font-inter);
+  --font-mono: var(--font-jetbrains-mono);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-ink);
+  color: var(--color-ink-fg);
+  font-family: var(--font-sans), Arial, Helvetica, sans-serif;
+  /* Soft stage-light glow, off-center like a spotlight rather than a
+     symmetrical hero gradient — quiet unless a page is tall enough to
+     scroll into it. */
+  background-image: radial-gradient(
+    ellipse 900px 500px at 20% -10%,
+    color-mix(in srgb, var(--color-signal) 14%, transparent),
+    transparent 60%
+  );
+  background-repeat: no-repeat;
+}
+
+/* Signature element: an expanding, fading ring on a loop — the
+   product's own name made literal. Used sparingly (live/connected
+   indicators only), never as generic decoration. */
+@keyframes pulse-ring {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-live) 55%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 10px color-mix(in srgb, var(--color-live) 0%, transparent);
+  }
+}
+
+@keyframes pulse-ring-signal {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-signal) 55%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 10px color-mix(in srgb, var(--color-signal) 0%, transparent);
+  }
+}
+
+.pulse-dot {
+  position: relative;
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-live);
+  animation: pulse-ring 1.8s cubic-bezier(0.2, 0.6, 0.4, 1) infinite;
+}
+
+.pulse-dot--signal {
+  background: var(--color-signal);
+  animation-name: pulse-ring-signal;
+}
+
+/* A results bar briefly brightens when a new vote lands, instead of
+   just snapping to a new width — ties the one piece of motion budget
+   spent on charts directly to the literal event of a vote arriving. */
+@keyframes bar-flash {
+  0% {
+    filter: brightness(1.9);
+  }
+  100% {
+    filter: brightness(1);
+  }
+}
+
+.bar-fill {
+  transition: width 500ms cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+
+.bar-fill--flash {
+  animation: bar-flash 600ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pulse-dot,
+  .pulse-dot--signal {
+    animation: none;
+  }
+  .bar-fill,
+  .bar-fill--flash {
+    animation: none;
+    transition: none;
+  }
 }

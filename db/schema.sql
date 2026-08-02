@@ -1,6 +1,4 @@
--- Devnexes PulseLive — core schema
--- Mirrors lib/types/session.ts and lib/types/poll.ts exactly.
--- Run this as your first migration.
+
 
 create extension if not exists "pgcrypto";
 
